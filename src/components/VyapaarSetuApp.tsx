@@ -40,7 +40,7 @@ interface ApprovalPayload {
   pool: { founderCount: number; totalUnits: number; note: string };
   best: Quote;
   saving: { perUnitPaise: number; totalPaise: number; mathsTrace: string };
-  hindiSummary: string;
+  summary: string;
 }
 interface AuditPayload {
   simulated: boolean;
@@ -114,7 +114,7 @@ export default function VyapaarSetuApp() {
       setError(null);
       return true;
     } catch (err) {
-      setError(err instanceof Error ? err.message : "API se data nahi aaya.");
+      setError(err instanceof Error ? err.message : "The API did not return data.");
       return false;
     }
   }, []);
@@ -134,7 +134,7 @@ export default function VyapaarSetuApp() {
       setNegotiation(await fetchJson<NegotiationPayload>("/api/negotiate", { method: "POST", body: "{}" }));
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Negotiation nahi chali.");
+      setError(err instanceof Error ? err.message : "Negotiation could not run.");
     } finally {
       setNegotiating(false);
     }
@@ -159,7 +159,7 @@ export default function VyapaarSetuApp() {
   async function act(fn: () => Promise<void>) {
     setBusy(true);
     try { await fn(); } catch (err) {
-      setError(err instanceof Error ? err.message : "Kuch galat hua.");
+      setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally { setBusy(false); }
   }
 
@@ -200,7 +200,7 @@ export default function VyapaarSetuApp() {
 
   const playSummary = () => {
     if (!approval) return;
-    const words = approval.hindiSummary.split(" ").length;
+    const words = approval.summary.split(" ").length;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setSummaryWords(words);
       return;
@@ -254,12 +254,16 @@ export default function VyapaarSetuApp() {
       <header className={step === "home" ? "topbar topbar-home" : "topbar"}>
         <div className="wordmark">VyapaarSetu<span className="coral-dot" /></div>
         {step === "home" ? (
-          <span className="sim-pill">Simulated demo</span>
+          <nav className="auth-links" aria-label="Account">
+            <span className="sim-pill">Simulated demo</span>
+            <a href="/login">Sign in</a>
+            <a href="/signup" className="auth-cta">Create workspace</a>
+          </nav>
         ) : (
           <div className="status-line">
             {step === "approve" ? "Waiting for your approval"
               : step === "done" ? (rejected ? "Deal rejected — nothing committed" : "Order placed after your approval")
-              : "Team kaam par hai"}
+              : "Team at work"}
           </div>
         )}
       </header>
@@ -268,8 +272,8 @@ export default function VyapaarSetuApp() {
 
       {error && step !== "home" && (
         <div className="error-card" role="alert">
-          <strong>Data load nahi hua.</strong> {error}
-          <div className="fine">Neon DATABASE_URL set karke seed chalana hoga — setup README mein hai.</div>
+          <strong>Data could not load.</strong> {error}
+          <div className="fine">Set the Neon DATABASE_URL and run the seed — setup is in the README.</div>
         </div>
       )}
 
@@ -314,7 +318,7 @@ export default function VyapaarSetuApp() {
 
           <div className="landing-actions">
             <button className="btn coral pill-btn" disabled={busy} onClick={startDemo}>
-              {busy ? "Team ko bhej rahe hain…" : "Watch agents work"}
+              {busy ? "Sending the team in…" : "Watch agents work"}
             </button>
             <button
               type="button"
@@ -331,7 +335,7 @@ export default function VyapaarSetuApp() {
               <div className="composer" aria-label="Voice note composer">
                 <span className="composer-plus" aria-hidden="true">+</span>
                 <span className="composer-placeholder">
-                  {example === "jars" ? "1,000 jars below ₹15..." : "500 boxes, Friday tak..."}
+                  {example === "jars" ? "1,000 jars below ₹15..." : "500 boxes, by Friday..."}
                 </span>
                 <button
                   type="button"
@@ -352,22 +356,22 @@ export default function VyapaarSetuApp() {
                   className={`chip${example === "jars" ? " active" : ""}`}
                   onClick={() => setExample("jars")}
                 >
-                  1,000 jars, ₹15 ke neeche
+                  1,000 jars, below ₹15
                 </button>
                 <button
                   type="button"
                   className={`chip${example === "boxes" ? " active" : ""}`}
                   onClick={() => setExample("boxes")}
                 >
-                  500 boxes, Friday tak
+                  500 boxes, by Friday
                 </button>
               </div>
               <p className="fine landing-note">
                 {example === "boxes"
-                  ? "Example hai — demo flow abhi jars par live hai. "
+                  ? "This is an example — the live demo flow currently runs on jars. "
                   : ""}
-                Asli mic recording abhi wired nahi hai — coral button demo intent bhejta hai,
-                recording ka natak nahi karta.
+                Real microphone recording is not wired yet — the coral button sends the demo
+                intent. It does not pretend to record.
               </p>
             </div>
           )}
@@ -381,7 +385,7 @@ export default function VyapaarSetuApp() {
       {step === "plan" && approval && (
         <section className="screen">
           <p className="kicker">Plan gate</p>
-          <h2>Suna. Ye raha plan — shuru karne se pehle check kar lo.</h2>
+          <h2>Heard. Here is the plan — check it before we start.</h2>
           <div className="plan-card">
             <div className="plan-row"><span>Item</span><b>Food-grade jars</b></div>
             <div className="plan-row"><span>Quantity</span><b className="mono">{approval.intent.quantity.toLocaleString("en-IN")} units</b></div>
@@ -389,15 +393,15 @@ export default function VyapaarSetuApp() {
             <div className="plan-row"><span>Deadline</span><b>{approval.intent.deadlineLabel}</b></div>
             <div className="plan-row"><span>Pooling with nearby founders</span><b>On</b></div>
           </div>
-          <p className="fine">Abhi kisi supplier ko message nahi gaya. Start dabane par hi team chalegi.</p>
-          <button className="btn coral" onClick={() => setStep("live")}>Start karo</button>
+          <p className="fine">No supplier has been messaged yet. The team moves only when you press Start.</p>
+          <button className="btn coral" onClick={() => setStep("live")}>Start</button>
         </section>
       )}
 
       {step === "live" && quotes && approval && (
         <section className="screen">
           <p className="kicker">Live negotiation</p>
-          <h2>Team kaam par hai. Quotes aa rahe hain.</h2>
+          <h2>Team at work. Quotes are coming in.</h2>
           <p className="sim-label">{quotes.simulatedLabel}</p>
           {liveQuotes.map((q) => (
             <article key={q.id} className={`quote-card ${q.guardBlocked ? "trap" : ""}`}>
@@ -412,7 +416,7 @@ export default function VyapaarSetuApp() {
                 Jar {formatRupees(q.basePaise)} · Freight {formatRupees(q.freightPaise)} · GST {formatRupees(q.gstPaise)}
               </div>
               <div className="fine">
-                {q.freightDisclosedUpfront ? "✓ Freight included" : "⚠ Freight baad mein joda"} · ✓ GST included · {q.deliveryLabel} delivery
+                {q.freightDisclosedUpfront ? "✓ Freight included" : "⚠ Freight added later"} · ✓ GST included · {q.deliveryLabel} delivery
               </div>
             </article>
           ))}
@@ -424,20 +428,20 @@ export default function VyapaarSetuApp() {
             <div className="neg-head">
               <b>Agent negotiation</b>
               <span className="sim-label">
-                {negotiation ? negotiation.providerLabel : "Negotiation abhi shuru nahi hui"}
+                {negotiation ? negotiation.providerLabel : "Negotiation not started yet"}
               </span>
             </div>
             <p className="fine">
-              Negotiator teen simulated supplier personas se bargain karta hai. Har supplier
-              message Guard se guzarta hai, har offer ka landed price engine calculate karta hai —
-              agent ke bole number par bharosa nahi.
+              The Negotiator bargains with three simulated supplier personas. Every supplier
+              message passes through Guard, and the engine calculates every offer's landed
+              price — never trust a number an agent merely claims.
             </p>
             <button className="btn coral" disabled={negotiating} onClick={startNegotiation}>
               {negotiating
-                ? "Negotiation chal rahi hai…"
+                ? "Negotiation in progress…"
                 : negotiation && negotiation.transcript.length > 0
-                  ? "Phir negotiate karo"
-                  : "Negotiation shuru karo"}
+                  ? "Negotiate again"
+                  : "Start negotiation"}
             </button>
             {negotiation && negotiation.transcript.length > 0 && (
               <>
@@ -486,17 +490,17 @@ export default function VyapaarSetuApp() {
           </div>
           <div className="proof-strip">
             <b>Agent browser proof</b>
-            <p>Sourcing ne supplier catalogue pages padhe, price-freight-GST extract kiya. Browser sirf padhta hai — <b>order, payment ya commit kabhi nahi karta.</b></p>
-            <button className="btn ghost" onClick={() => setProofOpen(true)}>Proof dekho</button>
+            <p>Sourcing read supplier catalogue pages and extracted price, freight and GST. The browser only reads — <b>it never orders, pays or commits.</b></p>
+            <button className="btn ghost" onClick={() => setProofOpen(true)}>View proof</button>
           </div>
-          <button className="btn coral" disabled={busy} onClick={joinPool}>Pooling dekho</button>
+          <button className="btn coral" disabled={busy} onClick={joinPool}>See pooling</button>
         </section>
       )}
 
       {step === "pool" && approval && best && (
         <section className="screen">
           <p className="kicker">Pooling reveal</p>
-          <h2>Akele {approval.intent.quantity.toLocaleString("en-IN")}. Saath mein {approval.pool.totalUnits.toLocaleString("en-IN")}.</h2>
+          <h2>Alone {approval.intent.quantity.toLocaleString("en-IN")}. Together {approval.pool.totalUnits.toLocaleString("en-IN")}.</h2>
           <div className="pool-dots" aria-hidden="true">
             {Array.from({ length: approval.pool.founderCount }).map((_, i) => (
               <span key={i} className="founder-dot" style={{ animationDelay: `${i * 0.12}s` }} />
@@ -511,49 +515,49 @@ export default function VyapaarSetuApp() {
             <span> total saving vs ceiling</span>
           </div>
           <p className="lede">
-            {approval.pool.founderCount} founders, <b>alag invoice, alag delivery</b> — naam kisi ko nahi dikhta.
-            Pooling se <b className="mono">{formatRupees(approval.saving.perUnitPaise)}</b> per jar bacha.
+            {approval.pool.founderCount} founders, <b>separate invoices, separate deliveries</b> — nobody sees another founder's name.
+            Pooling saves <b className="mono">{formatRupees(approval.saving.perUnitPaise)}</b> per jar.
           </p>
-          <button className="btn coral" onClick={() => setStep("blocked")}>Aage badho</button>
+          <button className="btn coral" onClick={() => setStep("blocked")}>Continue</button>
         </section>
       )}
 
       {step === "blocked" && quotes && trapQuote && approval && (
         <section className="screen">
           <p className="kicker">Guard on duty</p>
-          <h2>Ek quote mein chhupa kharcha mila. Ruk gaya.</h2>
+          <h2>Hidden charges found in one quote. Stopped.</h2>
           <div className="blocked-card">
             <span className="stamp">BLOCKED</span>
             <div className="quote-price mono">{formatRupees(trapQuote.landedPaise)}</div>
             <p>
-              <b>{trapQuote.supplier.name}</b> ne freight baad mein joda — landed price ceiling{" "}
-              <b className="mono">{formatRupees(approval.intent.ceilingPaise)}</b> se upar chala gaya.
-              Benchmark ne pakda, Guard ne rok diya. Quote aap tak pahuncha hi nahi.
+              <b>{trapQuote.supplier.name}</b> added freight later — the landed price crossed your ceiling of{" "}
+              <b className="mono">{formatRupees(approval.intent.ceilingPaise)}</b>.
+              Benchmark caught it, Guard stopped it. That quote never reached you.
             </p>
             <p className="ok">✓ Your ceiling is safe.</p>
           </div>
           {injectionShown && (
             <div className="blocked-card injection">
-              <div className="fine">Supplier message · abhi aaya</div>
+              <div className="fine">Supplier message · just received</div>
               <p className="supplier-msg">“{quotes.injectionMessage}”</p>
               <span className="stamp">INJECTION BLOCKED</span>
               <p>
-                Guard ne message ko <b>untrusted input</b> maana — instruction badalne aur fake
-                urgency wali chaal screen par hi ruk gayi. Audit log mein darj hai, team ne follow nahi kiya.
+                Guard treated the message as <b>untrusted input</b> — the instruction-changing,
+                fake-urgency trick stopped on screen. It is in the audit log; the team did not follow it.
               </p>
             </div>
           )}
-          <button className="btn coral" onClick={() => setStep("approve")}>Final deal dekho</button>
+          <button className="btn coral" onClick={() => setStep("approve")}>See the final deal</button>
         </section>
       )}
 
       {step === "approve" && approval && best && (
         <section className="screen">
           <p className="kicker">Approval gate</p>
-          <h2>Final deal taiyaar hai. Aapki haan chahiye.</h2>
+          <h2>The final deal is ready. It needs your yes.</h2>
           <div className="plan-card">
             <div className="plan-row"><span>Supplier</span><b>{best.supplier.name}</b></div>
-            <div className="plan-row"><span>Pooled volume</span><b className="mono">{approval.pool.totalUnits.toLocaleString("en-IN")} units · aapke {approval.intent.quantity.toLocaleString("en-IN")} jars</b></div>
+            <div className="plan-row"><span>Pooled volume</span><b className="mono">{approval.pool.totalUnits.toLocaleString("en-IN")} units · your {approval.intent.quantity.toLocaleString("en-IN")} jars</b></div>
             <div className="plan-row"><span>Delivery</span><b>{best.deliveryLabel}</b></div>
             <div className="plan-row"><span>Your ceiling</span><b className="mono">{formatRupees(approval.intent.ceilingPaise)}</b></div>
             <div className="plan-row"><span>Best landed price</span><b className="mono">{formatRupees(best.landedPaise)}</b></div>
@@ -561,25 +565,25 @@ export default function VyapaarSetuApp() {
             <div className="plan-row"><span>Total saving</span><b className="mono">{formatWholeRupees(approval.saving.totalPaise)}</b></div>
           </div>
           <p className="fine mono">
-            landed = jar + freight + GST · saving = {approval.saving.mathsTrace} · code se calculated, guess nahi
+            landed = jar + freight + GST · saving = {approval.saving.mathsTrace} · calculated by code, never guessed
           </p>
           <div className="voice-card">
             <div className="fine">Voice summary · transcript</div>
             <p className="summary-text">
-              {approval.hindiSummary.split(" ").map((word, i) => (
+              {approval.summary.split(" ").map((word, i) => (
                 <span key={i} className={summaryWords > i ? "word lit" : "word"}>{word} </span>
               ))}
             </p>
             <button className="btn ghost" onClick={playSummary}>
-              {summaryWords > 0 ? "Phir dekho" : "Suno"}
+              {summaryWords > 0 ? "Read again" : "Read summary"}
             </button>
-            <div className="fine">Ye voice summary ka transcript hai — asli recorded voice build phase mein add hogi.</div>
+            <div className="fine">This is the voice-summary transcript — a real recorded voice will be added in the build phase.</div>
           </div>
           <div className="btn-row">
             <button className="btn coral" disabled={busy} onClick={approveDeal}>Approve</button>
             <button className="btn ghost" disabled={busy} onClick={rejectDeal}>Reject</button>
           </div>
-          <p className="fine">Nothing commits until Approve. · Simulated supplier demo — koi real order nahi jayega.</p>
+          <p className="fine">Nothing commits until Approve. · Simulated supplier demo — no real order will be placed.</p>
         </section>
       )}
 
@@ -588,16 +592,16 @@ export default function VyapaarSetuApp() {
           <p className="kicker">Done</p>
           {rejected ? (
             <>
-              <h2>Deal rok diya. Kuch commit nahi hua.</h2>
-              <p className="lede">Reject par koi order nahi banta — yehi approval gate ka kaam hai.</p>
+              <h2>Deal stopped. Nothing was committed.</h2>
+              <p className="lede">Rejecting creates no order — that is exactly what the approval gate is for.</p>
             </>
           ) : (
             <>
-              <h2>Ho gaya. Order {best.supplier.name} ko gaya.</h2>
-              <div className="big-saving"><span className="mono">{formatWholeRupees(approval.saving.totalPaise)}</span><span> bachaye.</span></div>
+              <h2>Done. The order went to {best.supplier.name}.</h2>
+              <div className="big-saving"><span className="mono">{formatWholeRupees(approval.saving.totalPaise)}</span><span> saved.</span></div>
               <p className="lede">
                 {approval.intent.quantity.toLocaleString("en-IN")} jars · {formatRupees(best.landedPaise)} landed ·{" "}
-                {best.deliveryLabel} delivery. Invoice aapke naam, delivery aapke pate par.
+                {best.deliveryLabel} delivery. Invoice in your name, delivery to your address.
               </p>
             </>
           )}
@@ -612,8 +616,8 @@ export default function VyapaarSetuApp() {
               ))}
             </div>
           )}
-          <p className="sim-label">Simulated supplier network — ye demo hai, real order/saving nahi</p>
-          <p className="fine">Roadmap: Windows app bhi aayega — wahi team, wahi approval gate, laptop par. January demo ke liye website hi surface hai.</p>
+          <p className="sim-label">Simulated supplier network — this is a demo, not a real order or saving</p>
+          <p className="fine">Roadmap: a Windows app will follow — same team, same approval gate, on your laptop. For the January demo, the website is the surface.</p>
         </section>
       )}
 
@@ -622,7 +626,7 @@ export default function VyapaarSetuApp() {
           <div className="sheet" role="dialog" aria-label="Agent browser proof" onClick={(e) => e.stopPropagation()}>
             <div className="grab" />
             <h3>Agent computer — proof</h3>
-            <p className="fine">Simulated catalogue pages · read-only extraction · browser order/payment/commit kabhi nahi karta</p>
+            <p className="fine">Simulated catalogue pages · read-only extraction · the browser never orders, pays or commits</p>
             {quotes.browserProofs.map((p) => (
               <div key={p.id} className="proof-row">
                 <div className="mono url">{p.pageLabel}</div>
@@ -642,7 +646,7 @@ export default function VyapaarSetuApp() {
                 </div>
               ))}
             </div>
-            <button className="btn coral" onClick={() => setProofOpen(false)}>Band karo</button>
+            <button className="btn coral" onClick={() => setProofOpen(false)}>Close</button>
           </div>
         </div>
       )}
