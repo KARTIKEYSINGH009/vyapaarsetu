@@ -1,28 +1,87 @@
 # VyapaarSetu
 
-**An AI procurement team for micro-founders.** A founder sends a voice note in their own language; a team of agents sources suppliers, negotiates in parallel, pools demand silently with nearby founders, and brings back one approval-ready deal. Nothing commits without the founder's approval.
+**An AI procurement team for micro-founders.** A founder sends a voice note in
+their own language; a team of agents sources suppliers, negotiates in parallel,
+pools demand silently with nearby founders, and brings back one
+approval-ready deal. Nothing commits without the founder's approval.
 
 - **Live:** https://vyapaarsetu-ai.vercel.app
 - **Event:** GHCI 27 (AnitaB.org India) — Human-Centered AI: Solving for Scale, Solving for All
 - **Team:** TEAM SON — Dhyey Patel (lead), Kartikey Singh, Khushi Purwar
 - **Track:** PS1 Founder's Edge
 
+## Stack
+
+Next.js (App Router, TypeScript) on Vercel · Neon Postgres via
+`@neondatabase/serverless` + Drizzle ORM · deterministic money engine in
+integer paise with tests. The LLM talks; code calculates money.
+
 ## How it works
 
 Home → Plan → Live negotiation → Pooling reveal → Guard blocks → Approval gate → Done
 
-- **Deterministic money engine:** landed cost = base + freight + GST; saving = (ceiling − best) × quantity. The LLM talks; code calculates money. Demo: ceiling ₹15.00, best ₹13.90, 1,000 jars, saving ₹1,100.
-- **Silent pooling:** five founders, 5,000 pooled units, separate invoices and deliveries, no names shared.
-- **Guard:** hidden-freight quotes are rejected and supplier prompt-injection is screened as untrusted input; both are audit-logged.
-- **Agent browser proof:** supplier catalogue pages are read and structured price/freight/GST terms extracted with proof. The browser only reads — it never orders, pays, or commits.
-- **Approval gate:** no order exists until the founder approves.
+- **Money engine** (`src/lib/money.ts`): landed = base + freight + GST;
+  saving = (ceiling − best) × quantity. Demo: ceiling ₹15.00, best ₹13.90,
+  1,000 jars, saving ₹1,100.
+- **Silent pooling:** five founders, 5,000 pooled units, separate invoices
+  and deliveries, no names shared.
+- **Guard** (`src/lib/guard.ts`): hidden-freight quotes rejected server-side;
+  supplier prompt-injection screened as untrusted input; both recorded in
+  `guard_events` + `audit_log`.
+- **Agent browser proof:** simulated supplier catalogue pages are read and
+  structured price/freight/GST terms extracted into `browser_proofs`.
+  Read-only — never orders, pays, or commits.
+- **Approval gate:** `POST /api/approve` is the only path that creates an
+  order row; `POST /api/reject` creates zero orders.
+- **No TTS:** the approval summary is a text transcript (real recorded voice
+  is a later build-phase step, preloaded for instant playback).
+
+## API
+
+| Route | Purpose |
+|---|---|
+| `POST /api/intent` | Record founder intent |
+| `GET /api/quotes` | Quotes with landed breakdown, guard verdicts, browser proofs |
+| `POST /api/pool/join` | Join the silent pool |
+| `GET /api/approval` | Best eligible deal + maths trace + Hindi summary |
+| `POST /api/approve` | Approval gate — creates the (simulated) order |
+| `POST /api/reject` | Reject — zero orders |
+| `GET /api/audit` | Audit log |
 
 ## Honest labels
 
-The January demo uses a **simulated supplier network** and simulated catalogue pages, labelled as such in the product. No real order, payment, or saving occurs in the demo.
+The January demo uses a **simulated supplier network** and simulated
+catalogue pages, labelled in the database (`simulated` flags), API payloads
+and UI. No real order, payment, or saving occurs in the demo.
 
-## Roadmap
+## Run locally
 
-Full-stack application (Next.js + Neon Postgres) in progress during the Round 2 build window, 24 Dec 2026 – 3 Jan 2027. Windows app after the website is solid.
+```bash
+npm install
+cp .env.example .env.local   # put your Neon pooled DATABASE_URL in .env.local
+npm run db:push              # create tables in Neon
+npm run db:seed              # idempotent simulated seed
+npm test                     # money engine + guard tests
+npm run typecheck
+npm run dev
+```
+
+`DATABASE_URL` is read from the environment only. Never commit `.env.local`
+(it is gitignored).
+
+## Deploy (Vercel)
+
+1. Push this repo to GitHub.
+2. Import it in Vercel; framework preset: Next.js.
+3. Add `DATABASE_URL` (Neon pooled connection string) for Production,
+   Preview and Development.
+4. No manual database step: the first API call auto-initialises Neon
+   (`ensureInitialised()` in `src/db/init.ts` — `CREATE TABLE IF NOT EXISTS`
+   for all 9 tables plus the idempotent simulated seed; never drops data,
+   never creates orders). `db:push` / `db:seed` remain available locally.
+5. Deploy and confirm the `vyapaarsetu-ai.vercel.app` domain.
+6. Smoke test: `GET /api/quotes` (₹13.90 / ₹14.60 / ₹15.40 + proofs +
+   guard events), `GET /api/audit` (`network.simulated_seeded`, and after
+   approve: `approval.approved` + `order.simulated_created`).
 
 Revenue model: 1.5–3% success fee on verified savings.
