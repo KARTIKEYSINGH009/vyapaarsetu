@@ -58,7 +58,7 @@ export default function SignupPage() {
         );
         return;
       }
-      router.push("/settings/team");
+      router.push("/app");
       router.refresh();
     } catch {
       setError("Network error. Check your connection and try again.");
@@ -77,7 +77,7 @@ export default function SignupPage() {
           Create your workspace
         </h1>
         <p className="card-sub" style={{ marginBottom: 22, textAlign: "center" }}>
-          Every business gets an isolated procurement workspace.
+          Every business gets its own agents and an isolated workspace.
         </p>
 
         <form className="card" onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 13 }}>
@@ -135,9 +135,9 @@ export default function SignupPage() {
                 <button
                   type="button"
                   className="btn btn-coral"
-                  onClick={() => { router.push("/settings/team"); router.refresh(); }}
+                  onClick={() => { router.push("/app"); router.refresh(); }}
                 >
-                  Continue to workspace
+                  Open your agent portal
                 </button>
               </div>
             </div>

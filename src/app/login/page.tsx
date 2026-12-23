@@ -6,7 +6,7 @@ import React, { Suspense, useState } from "react";
 
 function safeNext(raw: string | null): string {
   if (!raw || !raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\")) {
-    return "/settings/team";
+    return "/app";
   }
   return raw;
 }
@@ -55,7 +55,7 @@ function LoginForm() {
           Sign in
         </h1>
         <p className="card-sub" style={{ marginBottom: 24, textAlign: "center" }}>
-          Access your private procurement workspace.
+          Sign in to your personal agent portal.
         </p>
 
         <form className="card" onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 14 }}>

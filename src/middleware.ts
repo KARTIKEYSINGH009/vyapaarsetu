@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-const PROTECTED_PREFIXES = ["/settings"];
+const PROTECTED_PREFIXES = ["/settings", "/app"];
 
 function applySecurityHeaders(response: NextResponse, requestId: string): NextResponse {
   const isProd = process.env.NODE_ENV === "production";

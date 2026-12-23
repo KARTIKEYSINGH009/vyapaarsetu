@@ -48,7 +48,7 @@ function VerifyEmailInner() {
             {status === "ok" ? "Email verified" : status === "error" ? "Link invalid" : "Verifying..."}
           </h1>
           <p className="card-sub" style={{ margin: 0 }}>{message}</p>
-          <Link href="/settings/team" className="btn btn-coral" style={{ textDecoration: "none" }}>
+          <Link href="/app" className="btn btn-coral" style={{ textDecoration: "none" }}>
             Go to workspace
           </Link>
         </div>

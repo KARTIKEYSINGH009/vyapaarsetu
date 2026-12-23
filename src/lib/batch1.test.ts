@@ -90,9 +90,9 @@ test("audit hash chain incorporates prevHash canonically", () => {
 
 test("sanitizeNextPath blocks open redirects", () => {
   assert.equal(sanitizeNextPath("/settings/team"), "/settings/team");
-  assert.equal(sanitizeNextPath("https://evil.example"), "/settings/team");
-  assert.equal(sanitizeNextPath("//evil.example"), "/settings/team");
-  assert.equal(sanitizeNextPath("/\\evil.example"), "/settings/team");
+  assert.equal(sanitizeNextPath("https://evil.example"), "/app");
+  assert.equal(sanitizeNextPath("//evil.example"), "/app");
+  assert.equal(sanitizeNextPath("/\\evil.example"), "/app");
 });
 
 test("slugifyWorkspaceName produces clean URL slugs", () => {
