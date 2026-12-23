@@ -1,5 +1,5 @@
 import {
-  pgTable, uuid, text, integer, boolean, timestamp, jsonb, uniqueIndex,
+  pgTable, uuid, text, integer, boolean, timestamp, jsonb, uniqueIndex, index,
 } from "drizzle-orm/pg-core";
 
 /**
@@ -114,3 +114,31 @@ export const auditLog = pgTable("audit_log", {
   simulated: boolean("simulated").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+/**
+ * Negotiation transcript. Supplier personas are simulated; `provider` records
+ * who actually produced each message: a live LLM (gemini/openai) or the
+ * deterministic scripted fallback. Fallback rows are never LLM output.
+ */
+export const negotiationMessages = pgTable("negotiation_messages", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  runId: uuid("run_id").notNull().defaultRandom(),
+  intentId: uuid("intent_id").references(() => intents.id),
+  supplierSlug: text("supplier_slug").notNull(),
+  round: integer("round").notNull(),
+  speaker: text("speaker").notNull(), // negotiator | supplier | guard
+  message: text("message").notNull(),
+  offerBasePaise: integer("offer_base_paise"),
+  offerFreightPaise: integer("offer_freight_paise"),
+  offerGstPaise: integer("offer_gst_paise"),
+  offerClaimedLandedPaise: integer("offer_claimed_landed_paise"),
+  offerMinQuantity: integer("offer_min_quantity"),
+  landedPaise: integer("landed_paise"), // engine-computed, never agent-claimed
+  guardBlocked: boolean("guard_blocked").notNull().default(false),
+  provider: text("provider").notNull(), // gemini | openai | fallback
+  simulated: boolean("simulated").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  index("negotiation_messages_run_idx").on(t.runId),
+  index("negotiation_messages_created_idx").on(t.createdAt),
+]);
