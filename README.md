@@ -35,6 +35,15 @@ Home → Plan → Live negotiation → Pooling reveal → Guard blocks → Appro
   order row; `POST /api/reject` creates zero orders.
 - **No TTS:** the approval summary is a text transcript (real recorded voice
   is a later build-phase step, preloaded for instant playback).
+- **LLM agent negotiation** (`src/lib/negotiation.ts`): the Negotiator agent
+  bargains in Hinglish with three simulated supplier personas (PackPro,
+  JarWala, Shree Packaging), up to 4 rounds each, in parallel. Every supplier
+  message passes Guard injection screening before the Negotiator sees it
+  (blocked text never enters a Negotiator prompt), and every offer's landed
+  price is computed by the money engine from base/freight/GST components —
+  below-floor or above-ceiling offers are invalid, never eligible. The full
+  transcript is persisted in `negotiation_messages` with a per-message
+  `provider` column, plus `negotiation.started/round/completed` audit events.
 
 ## API
 
@@ -47,12 +56,39 @@ Home → Plan → Live negotiation → Pooling reveal → Guard blocks → Appro
 | `POST /api/approve` | Approval gate — creates the (simulated) order |
 | `POST /api/reject` | Reject — zero orders |
 | `GET /api/audit` | Audit log |
+| `POST /api/negotiate` | Run agent negotiation; returns transcript + engine-validated final offers + provider |
+| `GET /api/negotiate` | Latest persisted negotiation transcript |
+
+## LLM key (live negotiation)
+
+Supplier personas are always simulated and labelled as such. The negotiation
+*reasoning* becomes live when an LLM key is present:
+
+1. Get a key (Gemini via Google AI Studio, or OpenAI).
+2. In Vercel → Project → Settings → Environment Variables, add
+   `GEMINI_API_KEY` (preferred) or `OPENAI_API_KEY` for Production (and
+   Preview/Development if wanted). Optional: `GEMINI_MODEL`
+   (default `gemini-2.5-flash`) / `OPENAI_MODEL` (default `gpt-4o-mini`).
+3. **Redeploy** — Vercel env vars apply to new deployments, so trigger a
+   redeploy after adding the key. No code change needed; the next
+   `POST /api/negotiate` lights up automatically and reports
+   `provider: "gemini"` (or `"openai"`).
+
+With **no key**, a deterministic scripted negotiation runs instead and is
+honestly labelled `provider: "fallback"` /
+“Scripted fallback — add GEMINI_API_KEY for live LLM negotiation” in the API
+and UI. Fallback output is never presented as LLM output. If the LLM errors
+mid-negotiation, affected rounds fall back to the script and the provider
+label says so.
 
 ## Honest labels
 
 The January demo uses a **simulated supplier network** and simulated
 catalogue pages, labelled in the database (`simulated` flags), API payloads
-and UI. No real order, payment, or saving occurs in the demo.
+and UI. No real order, payment, or saving occurs in the demo. Negotiation
+supplier personas are simulated too; only the agent reasoning is live, and
+only when an LLM key is configured — otherwise the scripted fallback is
+labelled as fallback everywhere.
 
 ## Run locally
 
@@ -77,7 +113,7 @@ npm run dev
    Preview and Development.
 4. No manual database step: the first API call auto-initialises Neon
    (`ensureInitialised()` in `src/db/init.ts` — `CREATE TABLE IF NOT EXISTS`
-   for all 9 tables plus the idempotent simulated seed; never drops data,
+   for all 10 tables plus the idempotent simulated seed; never drops data,
    never creates orders). `db:push` / `db:seed` remain available locally.
 5. Deploy and confirm the `vyapaarsetu-ai.vercel.app` domain.
 6. Smoke test: `GET /api/quotes` (₹13.90 / ₹14.60 / ₹15.40 + proofs +
