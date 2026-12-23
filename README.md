@@ -10,6 +10,25 @@ approval-ready deal. Nothing commits without the founder's approval.
 - **Team:** TEAM SON — Dhyey Patel (lead), Kartikey Singh, Khushi Purwar
 - **Track:** PS1 Founder's Edge
 
+## Batch 1 — production foundation (auth, multi-tenancy, security, audit)
+
+Email/password accounts with scrypt hashing, DB-backed hashed sessions,
+isolated workspaces with owner/approver/buyer/viewer RBAC, single-use email
+verification / password reset / team invites, Postgres rate limiting, CSRF
+same-origin checks, security headers, and a hash-chained append-only audit
+log (database trigger blocks UPDATE/DELETE). Pages: `/login`, `/signup`,
+`/verify-email`, `/forgot-password`, `/reset-password`, `/settings/team`.
+English only throughout the product.
+
+Required environment before deploying Batch 1: `SESSION_SECRET` (at least
+32 characters, generate with `openssl rand -base64 32`) and `APP_URL` set to
+the production domain, in Vercel for Production/Preview/Development. Auth
+routes return a clear 503 until `SESSION_SECRET` is set. Batch 1 tables
+auto-create idempotently on first API use (same auto-init as the demo
+tables); `drizzle/0001_batch1_auth_security.sql` is the versioned record.
+Transactional email is not connected yet: the app never claims a
+verification or reset email was sent until a provider is configured.
+
 ## Stack
 
 Next.js (App Router, TypeScript) on Vercel · Neon Postgres via
@@ -36,7 +55,7 @@ Home → Plan → Live negotiation → Pooling reveal → Guard blocks → Appro
 - **No TTS:** the approval summary is a text transcript (real recorded voice
   is a later build-phase step, preloaded for instant playback).
 - **LLM agent negotiation** (`src/lib/negotiation.ts`): the Negotiator agent
-  bargains in Hinglish with three simulated supplier personas (PackPro,
+  bargains in English with three simulated supplier personas (PackPro,
   JarWala, Shree Packaging), up to 4 rounds each, in parallel. Every supplier
   message passes Guard injection screening before the Negotiator sees it
   (blocked text never enters a Negotiator prompt), and every offer's landed
