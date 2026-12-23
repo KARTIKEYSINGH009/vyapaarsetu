@@ -76,13 +76,14 @@ async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
   return data as T;
 }
 
+// Agent order: Lead, Sourcing, Negotiator, Pooling, Benchmark, Guard.
 const STEP_STATES: Record<Step, AgentState[]> = {
   home: ["idle", "idle", "idle", "idle", "idle", "idle"],
-  plan: ["thinking", "idle", "idle", "idle", "waiting", "working"],
-  live: ["working", "working", "working", "thinking", "waiting", "working"],
-  pool: ["done", "working", "done", "working", "waiting", "working"],
-  blocked: ["done", "done", "done", "done", "blocked", "working"],
-  approve: ["done", "done", "done", "done", "waiting", "waiting"],
+  plan: ["working", "thinking", "idle", "idle", "idle", "waiting"],
+  live: ["working", "working", "working", "thinking", "working", "waiting"],
+  pool: ["working", "done", "working", "working", "done", "waiting"],
+  blocked: ["working", "done", "done", "done", "done", "blocked"],
+  approve: ["waiting", "done", "done", "done", "done", "waiting"],
   done: ["done", "done", "done", "done", "done", "done"],
 };
 
@@ -279,12 +280,13 @@ export default function VyapaarSetuApp() {
             6 AI agents pool, check freight &amp; wait for your Approve.
           </p>
 
+          <div className="story-agents" aria-label="Six AI agents">
+            {AGENTS.map((agent, i) => (
+              <AgentAvatar key={agent.name} agent={agent} state="idle" size={92} delay={-i * 0.6} />
+            ))}
+          </div>
+
           <div className="story-card" aria-label="Demo saving story">
-            <div className="story-agents" aria-label="Six AI agents">
-              {AGENTS.map((agent, i) => (
-                <AgentAvatar key={agent.name} agent={agent} state="idle" size={52} delay={-i * 0.6} />
-              ))}
-            </div>
             <div className="story-hairline" />
             <div className="story-row trap-row">
               <span className="story-label">
