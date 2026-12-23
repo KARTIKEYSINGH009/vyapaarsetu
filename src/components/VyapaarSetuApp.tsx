@@ -250,7 +250,7 @@ export default function VyapaarSetuApp() {
   );
 
   return (
-    <main className="shell">
+    <main className={step === "home" ? "shell shell-home" : "shell"}>
       <header className={step === "home" ? "topbar topbar-home" : "topbar"}>
         <div className="wordmark">VyapaarSetu<span className="coral-dot" /></div>
         {step === "home" ? (

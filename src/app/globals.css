@@ -244,3 +244,40 @@ h3{font-size:17px;margin:12px 0 8px}
   .auth-links a{font-size:13.5px}
   .auth-links a.auth-cta{padding:7px 12px}
 }
+
+/* Wide desktop landing — spread across the page, single column on mobile */
+.shell-home{max-width:1360px;padding:24px clamp(20px,4vw,56px) 72px}
+.shell-home .landing{max-width:none;margin:0;padding-top:clamp(28px,5vh,64px)}
+@media (min-width:1024px){
+  .shell-home .landing{display:grid;align-items:center;
+    grid-template-columns:minmax(0,1.08fr) minmax(420px,.92fr);
+    column-gap:clamp(48px,6vw,96px);row-gap:0;
+    grid-template-areas:"title card" "lede card" "agents card" "actions card" "composer card" "trust trust"}
+  .shell-home .landing h1{grid-area:title;font-size:clamp(56px,5.4vw,80px);max-width:11ch;margin:0}
+  .shell-home .landing .lede{grid-area:lede;font-size:21px;max-width:42ch;margin:22px 0 0}
+  .shell-home .story-agents{grid-area:agents;justify-content:space-between;gap:8px;margin:44px 0 8px}
+  .shell-home .story-agents .agent-face svg{width:104px;height:104px}
+  .shell-home .story-agents .agent-name{font-size:15.5px}
+  .shell-home .story-agents .agent-role{font-size:12.5px}
+  .shell-home .story-card{grid-area:card;max-width:none;width:100%;margin:0;
+    padding:18px 36px 30px;border-radius:24px;align-self:center}
+  .shell-home .story-row{padding:18px 0}
+  .shell-home .story-label{font-size:18px}
+  .shell-home .story-price{font-size:30px}
+  .shell-home .story-meta{margin-top:18px;font-size:14px}
+  .shell-home .landing-actions{grid-area:actions;max-width:540px;margin:30px 0 0}
+  .shell-home .landing-actions .btn.pill-btn{height:58px;font-size:17px}
+  .shell-home .composer-wrap{grid-area:composer;max-width:540px}
+  .shell-home .trust-strip{grid-area:trust;text-align:left;margin-top:48px;
+    padding-top:20px;border-top:1px solid var(--hair)}
+  .shell-home .wordmark{font-size:32px}
+}
+@media (min-width:641px) and (max-width:1023px){
+  .shell-home .landing{max-width:760px;margin:0 auto}
+  .shell-home .landing h1{font-size:56px}
+}
+@media (max-width:640px){
+  .shell-home{padding:16px 18px 56px}
+  .shell-home .landing{padding-top:14px}
+  .shell-home .topbar-home{flex-wrap:wrap}
+}
