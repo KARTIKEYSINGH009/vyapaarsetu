@@ -87,7 +87,7 @@ const STEP_STATES: Record<Step, AgentState[]> = {
   done: ["done", "done", "done", "done", "done", "done"],
 };
 
-export default function VyapaarSetuApp() {
+export default function VyapaarSetuApp({ embedded = false }: { embedded?: boolean } = {}) {
   const [step, setStep] = useState<Step>("home");
   const [quotes, setQuotes] = useState<QuotesPayload | null>(null);
   const [approval, setApproval] = useState<ApprovalPayload | null>(null);
@@ -250,12 +250,17 @@ export default function VyapaarSetuApp() {
   );
 
   return (
-    <main className={step === "home" ? "shell shell-home" : "shell"}>
+    <main className={embedded ? "flow-embedded" : step === "home" ? "shell shell-home" : "shell"}>
+      {!embedded && (
       <header className={step === "home" ? "topbar topbar-home" : "topbar"}>
-        <div className="wordmark">VyapaarSetu<span className="coral-dot" /></div>
+        <a href="/" className="wordmark" style={{ textDecoration: "none", color: "inherit" }}>
+          VyapaarSetu<span className="coral-dot" />
+        </a>
         {step === "home" ? (
           <nav className="auth-links" aria-label="Account">
-            <span className="sim-pill">Simulated demo</span>
+            <span className="sim-pill">Example demo · simulated suppliers</span>
+            <a href="/">How it works</a>
+            <a href="/app">Open your portal</a>
             <a href="/login">Sign in</a>
             <a href="/signup" className="auth-cta">Create workspace</a>
           </nav>
@@ -267,6 +272,7 @@ export default function VyapaarSetuApp() {
           </div>
         )}
       </header>
+      )}
 
       {step !== "home" && teamRow}
 
@@ -277,7 +283,37 @@ export default function VyapaarSetuApp() {
         </div>
       )}
 
-      {step === "home" && (
+      {step === "home" && embedded && (
+        <section className="screen portal-start">
+          <p className="kicker">New requirement</p>
+          <h2>Tell your agents what you need.</h2>
+          <p className="lede">
+            Your six agents will source, negotiate, pool and guard-check quotes,
+            then wait for your Approve. Nothing commits without it.
+          </p>
+          <div className="plan-card">
+            <div className="plan-row"><span>Requirement</span><b>1,000 food-grade jars</b></div>
+            <div className="plan-row"><span>Ceiling (landed)</span><b className="mono">₹15.00 / unit</b></div>
+            <div className="plan-row"><span>Deadline</span><b>Friday</b></div>
+            <div className="plan-row"><span>Supplier network</span><b>Simulated for now — labelled honestly</b></div>
+          </div>
+          {error && <div className="error-card" role="alert">{error}</div>}
+          <div className="btn-row">
+            <button className="btn coral" disabled={busy} onClick={startIntent}>
+              {busy ? "Sending the team in…" : "Start requirement"}
+            </button>
+            <button className="btn ghost" disabled={busy} onClick={startDemo}>
+              Watch the example flow
+            </button>
+          </div>
+          <p className="fine">
+            Voice-note recording is not wired yet, so this sends the typed requirement above.
+            It does not pretend to record.
+          </p>
+        </section>
+      )}
+
+      {step === "home" && !embedded && (
         <section className="screen landing">
           <h1>Stop overpaying for small orders.</h1>
           <p className="lede">
@@ -617,7 +653,14 @@ export default function VyapaarSetuApp() {
             </div>
           )}
           <p className="sim-label">Simulated supplier network — this is a demo, not a real order or saving</p>
-          <p className="fine">Roadmap: a Windows app will follow — same team, same approval gate, on your laptop. For the January demo, the website is the surface.</p>
+          <div className="btn-row">
+            <a href="/app" className="btn coral" style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}>
+              Open your agent portal
+            </a>
+            <button className="btn ghost" onClick={() => { setRejected(false); setStep("home"); }}>
+              Start again
+            </button>
+          </div>
         </section>
       )}
 

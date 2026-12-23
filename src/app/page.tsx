@@ -1,5 +1,5 @@
-import VyapaarSetuApp from "../components/VyapaarSetuApp";
+import PublicSite from "../components/PublicSite";
 
 export default function Page() {
-  return <VyapaarSetuApp />;
+  return <PublicSite />;
 }
