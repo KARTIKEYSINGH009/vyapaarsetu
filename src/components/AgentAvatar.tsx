@@ -16,12 +16,12 @@ export interface AgentDef {
 }
 
 export const AGENTS: AgentDef[] = [
-  { name: "Sourcing", role: "suppliers dhoondhta hai", body: "#e8a55a", shade: "#c97f3a", light: "#f6c88f" },
-  { name: "Negotiator", role: "bargain karta hai", body: "#cc785c", shade: "#a9583e", light: "#e2a58c" },
-  { name: "Benchmark", role: "price check karta hai", body: "#5db8a6", shade: "#3f8f7f", light: "#93d3c4" },
-  { name: "Pooling", role: "founders jodta hai", body: "#d9a05b", shade: "#b57f3d", light: "#ecc08c" },
-  { name: "Guard", role: "ceiling bachata hai", body: "#8a9a5b", shade: "#6b7a44", light: "#b3c08a" },
-  { name: "Orchestrator", role: "team chalata hai", body: "#c46a8a", shade: "#9e4f6d", light: "#dda0b6" },
+  { name: "Sourcing", role: "suppliers", body: "#e8a55a", shade: "#c97f3a", light: "#f6c88f" },
+  { name: "Negotiator", role: "bargaining", body: "#cc785c", shade: "#a9583e", light: "#e2a58c" },
+  { name: "Benchmark", role: "price-check", body: "#5db8a6", shade: "#3f8f7f", light: "#93d3c4" },
+  { name: "Pooling", role: "founders", body: "#d9a05b", shade: "#b57f3d", light: "#ecc08c" },
+  { name: "Guard", role: "safety", body: "#8a9a5b", shade: "#6b7a44", light: "#b3c08a" },
+  { name: "Orchestrator", role: "team", body: "#c46a8a", shade: "#9e4f6d", light: "#dda0b6" },
 ];
 
 export default function AgentAvatar({

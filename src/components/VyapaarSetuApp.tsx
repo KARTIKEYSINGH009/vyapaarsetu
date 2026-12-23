@@ -99,8 +99,10 @@ export default function VyapaarSetuApp() {
   const [rejected, setRejected] = useState(false);
   const [negotiation, setNegotiation] = useState<NegotiationPayload | null>(null);
   const [negotiating, setNegotiating] = useState(false);
+  const [example, setExample] = useState<"jars" | "boxes">("jars");
+  const [composerOpen, setComposerOpen] = useState(false);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (): Promise<boolean> => {
     try {
       const [q, a] = await Promise.all([
         fetchJson<QuotesPayload>("/api/quotes"),
@@ -109,8 +111,10 @@ export default function VyapaarSetuApp() {
       setQuotes(q);
       setApproval(a);
       setError(null);
+      return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : "API se data nahi aaya.");
+      return false;
     }
   }, []);
 
@@ -170,6 +174,10 @@ export default function VyapaarSetuApp() {
     setStep("plan");
   });
 
+  const startDemo = () => act(async () => {
+    if (approval || (await load())) setStep("plan");
+  });
+
   const joinPool = () => act(async () => {
     await fetchJson("/api/pool/join", { method: "POST", body: JSON.stringify({ quantity: 1000 }) });
     await load();
@@ -207,25 +215,57 @@ export default function VyapaarSetuApp() {
 
   const states = STEP_STATES[step];
 
+  // Landing story card (Gemini Option C): display API/engine values only.
+  // If /api/approval + /api/quotes have not loaded (or failed), fall back to
+  // the canonical demo values, labelled as demo. UI never calculates money.
+  const proof = approval && best
+    ? {
+        ceilingPaise: approval.intent.ceilingPaise,
+        bestPaise: best.landedPaise,
+        bestName: best.supplier.name,
+        trapPaise: trapQuote?.landedPaise ?? 1540,
+        trapName: trapQuote?.supplier.name ?? "Shree",
+        quantity: approval.intent.quantity,
+        savingPaise: approval.saving.totalPaise,
+        label: `Live engine numbers · ${approval.simulatedLabel}`,
+      }
+    : {
+        ceilingPaise: 1500,
+        bestPaise: 1390,
+        bestName: "PackPro",
+        trapPaise: 1540,
+        trapName: "Shree",
+        quantity: 1000,
+        savingPaise: 110000,
+        label: "Demo numbers · simulated supplier network",
+      };
+
+  const teamRow = (
+    <section className="team" aria-label="Agent team">
+      {AGENTS.map((agent, i) => (
+        <AgentAvatar key={agent.name} agent={agent} state={states[i]} delay={-i * 0.6} />
+      ))}
+    </section>
+  );
+
   return (
     <main className="shell">
-      <header className="topbar">
+      <header className={step === "home" ? "topbar topbar-home" : "topbar"}>
         <div className="wordmark">VyapaarSetu<span className="coral-dot" /></div>
-        <div className="status-line">
-          {step === "approve" ? "Waiting for your approval"
-            : step === "done" ? (rejected ? "Deal rejected — nothing committed" : "Order placed after your approval")
-            : step === "home" ? "Your procurement team is awake"
-            : "Team kaam par hai"}
-        </div>
+        {step === "home" ? (
+          <span className="sim-pill">Simulated demo</span>
+        ) : (
+          <div className="status-line">
+            {step === "approve" ? "Waiting for your approval"
+              : step === "done" ? (rejected ? "Deal rejected — nothing committed" : "Order placed after your approval")
+              : "Team kaam par hai"}
+          </div>
+        )}
       </header>
 
-      <section className="team" aria-label="Agent team">
-        {AGENTS.map((agent, i) => (
-          <AgentAvatar key={agent.name} agent={agent} state={states[i]} delay={-i * 0.6} />
-        ))}
-      </section>
+      {step !== "home" && teamRow}
 
-      {error && (
+      {error && step !== "home" && (
         <div className="error-card" role="alert">
           <strong>Data load nahi hua.</strong> {error}
           <div className="fine">Neon DATABASE_URL set karke seed chalana hoga — setup README mein hai.</div>
@@ -233,17 +273,106 @@ export default function VyapaarSetuApp() {
       )}
 
       {step === "home" && (
-        <section className="screen">
-          <h1>Namaste, where should we start?</h1>
-          <p className="lede">Your procurement team is awake. Boliye — sourcing, bargaining aur pooling, sab hum karenge.</p>
-          <div className="voice-card">
-            <div className="voice-transcript">“1,000 food-grade jars, below ₹15 landed, by Friday.”</div>
-            <div className="fine">Demo intent · voice note ka transcript</div>
+        <section className="screen landing">
+          <h1>Stop overpaying for small orders.</h1>
+          <p className="lede">
+            6 AI agents pool, check freight &amp; wait for your Approve.
+          </p>
+
+          <div className="story-card" aria-label="Demo saving story">
+            <div className="story-agents" aria-label="Six AI agents">
+              {AGENTS.map((agent, i) => (
+                <AgentAvatar key={agent.name} agent={agent} state="idle" size={52} delay={-i * 0.6} />
+              ))}
+            </div>
+            <div className="story-hairline" />
+            <div className="story-row trap-row">
+              <span className="story-label">
+                {proof.trapName} <span className="blocked-word">Blocked</span>
+                <span className="story-sub">hidden freight</span>
+              </span>
+              <span className="story-price mono struck">{formatRupees(proof.trapPaise)}</span>
+            </div>
+            <div className="story-row">
+              <span className="story-label">
+                {proof.bestName} pooled
+                <span className="story-sub">5 founders · 5,000 units</span>
+              </span>
+              <span className="story-price mono">{formatRupees(proof.bestPaise)}</span>
+            </div>
+            <div className="story-row save-row">
+              <span className="story-label">You save</span>
+              <span className="story-price saved mono">{formatWholeRupees(proof.savingPaise)}</span>
+            </div>
+            <div className="story-meta mono">
+              {proof.quantity.toLocaleString("en-IN")} jars · {formatRupees(proof.ceilingPaise)} ceiling
+            </div>
+            <div className="fine story-source">{proof.label}</div>
           </div>
-          <button className="btn coral" disabled={busy || !approval} onClick={startIntent}>
-            Source jars
-          </button>
-          <p className="fine">Demo mein sirf Source jars live hai — baaki jald aa raha hai.</p>
+
+          <div className="landing-actions">
+            <button className="btn coral pill-btn" disabled={busy} onClick={startDemo}>
+              {busy ? "Team ko bhej rahe hain…" : "Watch agents work"}
+            </button>
+            <button
+              type="button"
+              className="btn oat pill-btn"
+              aria-expanded={composerOpen}
+              onClick={() => setComposerOpen((open) => !open)}
+            >
+              Send a voice note
+            </button>
+          </div>
+
+          {composerOpen && (
+            <div className="composer-wrap">
+              <div className="composer" aria-label="Voice note composer">
+                <span className="composer-plus" aria-hidden="true">+</span>
+                <span className="composer-placeholder">
+                  {example === "jars" ? "1,000 jars below ₹15..." : "500 boxes, Friday tak..."}
+                </span>
+                <button
+                  type="button"
+                  className="composer-voice"
+                  disabled={busy}
+                  onClick={startIntent}
+                  aria-label="Send demo voice-note intent"
+                >
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" />
+                    <path d="M5 11a7 7 0 0 0 14 0M12 18v3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                  </svg>
+                </button>
+              </div>
+              <div className="chips" aria-label="Example voice notes">
+                <button
+                  type="button"
+                  className={`chip${example === "jars" ? " active" : ""}`}
+                  onClick={() => setExample("jars")}
+                >
+                  1,000 jars, ₹15 ke neeche
+                </button>
+                <button
+                  type="button"
+                  className={`chip${example === "boxes" ? " active" : ""}`}
+                  onClick={() => setExample("boxes")}
+                >
+                  500 boxes, Friday tak
+                </button>
+              </div>
+              <p className="fine landing-note">
+                {example === "boxes"
+                  ? "Example hai — demo flow abhi jars par live hai. "
+                  : ""}
+                Asli mic recording abhi wired nahi hai — coral button demo intent bhejta hai,
+                recording ka natak nahi karta.
+              </p>
+            </div>
+          )}
+
+          <p className="trust-strip">
+            Simulated suppliers · Nothing commits without Approve
+          </p>
         </section>
       )}
 

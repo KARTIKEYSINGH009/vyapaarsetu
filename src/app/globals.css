@@ -117,3 +117,62 @@ h3{font-size:17px;margin:12px 0 8px}
 .msg-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
 .offer-chip{display:inline-block;background:var(--strong);border-radius:9999px;padding:4px 12px;font-size:12.5px;margin-top:4px}
 .offer-chip.bad{background:var(--coral-soft);color:var(--red)}
+
+/* First-visit landing — Gemini Option C: anti-trap story card */
+.topbar-home{flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
+.sim-pill{flex:none;background:var(--soft);border:1px solid var(--hair);color:var(--muted);
+  border-radius:9999px;padding:5px 12px;font-size:12.5px;font-weight:500;white-space:nowrap}
+.landing{padding-top:20px;max-width:560px;margin:0 auto;width:100%}
+.landing h1{font-size:42px;max-width:13ch}
+.landing .lede{max-width:44ch;margin:0 0 8px}
+.story-card{background:#fff;border:1px solid var(--hair);border-radius:20px;
+  padding:0 22px 18px;margin:52px 0 22px;max-width:100%;
+  box-shadow:0 18px 40px rgba(120,70,45,.14)}
+.story-agents{display:flex;justify-content:center;align-items:flex-end;
+  margin:-38px -6px 0;flex-wrap:nowrap}
+.story-agents .agent{flex:none;min-width:0;margin:0 -3px}
+.story-agents .agent-name,.story-agents .agent-role{display:none}
+.story-agents .agent-shadow{width:34px}
+.story-hairline{height:1px;background:var(--hair);margin:14px 0 6px}
+.story-row{display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:12px 0;border-bottom:1px solid var(--hair)}
+.story-row:last-of-type{border-bottom:none}
+.story-label{font-size:16px;font-weight:600;color:var(--body);min-width:0}
+.story-sub{display:block;font-size:12.5px;font-weight:400;color:var(--faint);margin-top:1px}
+.blocked-word{color:var(--red)}
+.story-price{font-size:24px;white-space:nowrap}
+.story-price.struck{text-decoration:line-through;text-decoration-thickness:2px;color:var(--muted)}
+.story-price.saved{color:var(--coral-d);font-weight:700}
+.save-row .story-label{color:var(--ink)}
+.story-meta{margin-top:12px;font-size:13px;color:var(--muted);text-align:center;overflow-wrap:anywhere}
+.story-source{text-align:center;margin-top:4px}
+.landing-actions{display:flex;flex-direction:column;gap:12px}
+.btn.pill-btn{width:100%;height:54px;border-radius:9999px;font-size:16.5px;font-weight:600;
+  display:flex;align-items:center;justify-content:center}
+.btn.oat{background:var(--soft);border-color:var(--hair);color:var(--ink)}
+.btn.oat:hover{background:var(--card)}
+.composer-wrap{margin-top:18px;animation:rise .22s var(--ease)}
+.composer{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--hair);
+  border-radius:9999px;padding:8px 8px 8px 18px;max-width:100%;
+  box-shadow:0 12px 28px rgba(120,70,45,.14)}
+.composer-plus{color:var(--faint);font-size:22px;line-height:1;flex:none}
+.composer-placeholder{flex:1;min-width:0;color:var(--faint);font-size:15px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.composer-voice{flex:none;width:44px;height:44px;border-radius:50%;border:none;cursor:pointer;
+  background:var(--coral);color:#fff;display:flex;align-items:center;justify-content:center}
+.composer-voice:hover{background:var(--coral-d)}
+.composer-voice:disabled{opacity:.5;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.chip{border:1px solid var(--hair);background:var(--soft);color:var(--body);
+  border-radius:9999px;padding:8px 14px;font-size:14px;font-weight:500;cursor:pointer;max-width:100%}
+.chip.active{background:var(--strong);color:var(--ink);border-color:var(--coral)}
+.landing-note{margin:8px 0 0}
+.trust-strip{margin:22px 0 0;text-align:center;color:var(--muted);font-size:13.5px}
+@media (max-width:560px){
+  .landing{padding-top:10px}
+  .landing h1{font-size:34px}
+  .story-card{padding:0 16px 16px;margin-top:48px}
+  .story-price{font-size:21px}
+  .story-label{font-size:15px}
+  .wordmark{font-size:24px}
+}
