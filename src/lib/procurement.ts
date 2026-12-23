@@ -16,7 +16,7 @@ import { screenQuote, screenSupplierMessage } from "./guard";
  * database rows. Simulated network is labelled in every payload.
  */
 
-export const SIMULATED_LABEL = "Simulated supplier network — demo ke liye";
+export const SIMULATED_LABEL = "Simulated supplier network — demo only";
 
 export async function listQuotes(ceilingPaise: number = DEMO.ceilingPaise) {
   const db = getDb();
@@ -86,7 +86,7 @@ export async function getPool() {
     simulatedLabel: SIMULATED_LABEL,
     founderCount: summary.founderCount,
     totalUnits: summary.totalUnits,
-    note: "Alag invoice, alag delivery — naam kisi ko nahi dikhta.",
+    note: "Separate invoices, separate deliveries — nobody sees another founder's name.",
   };
 }
 
@@ -122,12 +122,12 @@ export async function getApproval() {
         `(${formatRupees(intent.ceilingPaise)} − ${formatRupees(best.landedPaise)}) × ` +
         `${intent.quantity.toLocaleString("en-IN")} = ${formatRupees(saving.totalPaise)}`,
     },
-    hindiSummary:
-      `${best.supplier.name} se ${intent.quantity.toLocaleString("en-IN")} jars ` +
-      `${formatRupees(best.landedPaise)} per jar landed mil rahe hain — ceiling ` +
-      `${formatRupees(intent.ceilingPaise)} se ${formatRupees(saving.perUnitPaise)} kam. ` +
-      `Kul bachat ${formatRupees(saving.totalPaise)}. Delivery ${best.deliveryLabel}. ` +
-      `Approve karne par hi order jayega.`,
+    summary:
+      `${intent.quantity.toLocaleString("en-IN")} jars from ${best.supplier.name} at ` +
+      `${formatRupees(best.landedPaise)} per jar landed — ${formatRupees(saving.perUnitPaise)} ` +
+      `below your ${formatRupees(intent.ceilingPaise)} ceiling. ` +
+      `Total saving ${formatRupees(saving.totalPaise)}. Delivery ${best.deliveryLabel}. ` +
+      `The order goes out only when you approve.`,
   };
 }
 
