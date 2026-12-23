@@ -105,3 +105,15 @@ h3{font-size:17px;margin:12px 0 8px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
 }
+.negotiation{margin:20px 0}
+.neg-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.transcript{display:flex;flex-direction:column;gap:10px;margin:16px 0;max-height:560px;overflow:auto;padding-right:2px}
+.msg{background:#fff;border:1px solid var(--hair);border-radius:12px;padding:14px 16px;max-width:92%}
+.msg.negotiator{align-self:flex-end;background:var(--card)}
+.msg.supplier{align-self:flex-start}
+.msg.guard{align-self:center;background:var(--coral-soft);border-color:var(--coral);text-align:center}
+.msg.blocked{border-color:var(--red)}
+.msg p{margin:6px 0}
+.msg-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
+.offer-chip{display:inline-block;background:var(--strong);border-radius:9999px;padding:4px 12px;font-size:12.5px;margin-top:4px}
+.offer-chip.bad{background:var(--coral-soft);color:var(--red)}

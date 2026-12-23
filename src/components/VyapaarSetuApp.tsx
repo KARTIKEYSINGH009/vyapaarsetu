@@ -46,6 +46,26 @@ interface AuditPayload {
   simulated: boolean;
   entries: Array<{ id: string; event: string; actor: string; detail: string; createdAt: string }>;
 }
+interface NegotiationMessage {
+  supplierSlug: string; supplierName: string; round: number;
+  speaker: "negotiator" | "supplier" | "guard";
+  message: string;
+  offer: { basePaise: number; freightPaise: number; gstPaise: number } | null;
+  landedPaise: number | null;
+  guardBlocked: boolean; guardReason: string | null;
+  provider: string; simulated: boolean;
+}
+interface NegotiationPayload {
+  provider: string; providerLabel: string; model: string | null;
+  simulated: boolean; simulatedLabel: string;
+  transcript: NegotiationMessage[];
+  finalOffers: Array<{
+    supplierSlug: string; supplierName: string; landedPaise: number;
+    eligible: boolean; guardBlocked: boolean; guardReason: string;
+  }>;
+  best: { supplierName: string; landedPaise: number } | null;
+  saving: { totalPaise: number; mathsTrace: string } | null;
+}
 
 async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, { ...init, headers: { "content-type": "application/json" } });
@@ -77,6 +97,8 @@ export default function VyapaarSetuApp() {
   const [injectionShown, setInjectionShown] = useState(false);
   const [summaryWords, setSummaryWords] = useState(-1);
   const [rejected, setRejected] = useState(false);
+  const [negotiation, setNegotiation] = useState<NegotiationPayload | null>(null);
+  const [negotiating, setNegotiating] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -93,6 +115,25 @@ export default function VyapaarSetuApp() {
   }, []);
 
   useEffect(() => { void load(); }, [load]);
+
+  useEffect(() => {
+    if (step !== "live" || negotiation) return;
+    fetchJson<NegotiationPayload>("/api/negotiate")
+      .then(setNegotiation)
+      .catch(() => { /* trigger button below still works / error card shows */ });
+  }, [step, negotiation]);
+
+  const startNegotiation = async () => {
+    setNegotiating(true);
+    try {
+      setNegotiation(await fetchJson<NegotiationPayload>("/api/negotiate", { method: "POST", body: "{}" }));
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Negotiation nahi chali.");
+    } finally {
+      setNegotiating(false);
+    }
+  };
 
   useEffect(() => {
     if (step !== "blocked") return;
@@ -248,6 +289,70 @@ export default function VyapaarSetuApp() {
             Best so far <b className="mono">{formatRupees(Math.min(...liveQuotes.filter(q => q.withinCeiling).map(q => q.landedPaise)))}</b>
             {" "}· Your ceiling <b className="mono">{formatRupees(approval.intent.ceilingPaise)}</b>
           </p>
+          <div className="negotiation">
+            <div className="neg-head">
+              <b>Agent negotiation</b>
+              <span className="sim-label">
+                {negotiation ? negotiation.providerLabel : "Negotiation abhi shuru nahi hui"}
+              </span>
+            </div>
+            <p className="fine">
+              Negotiator teen simulated supplier personas se bargain karta hai. Har supplier
+              message Guard se guzarta hai, har offer ka landed price engine calculate karta hai —
+              agent ke bole number par bharosa nahi.
+            </p>
+            <button className="btn coral" disabled={negotiating} onClick={startNegotiation}>
+              {negotiating
+                ? "Negotiation chal rahi hai…"
+                : negotiation && negotiation.transcript.length > 0
+                  ? "Phir negotiate karo"
+                  : "Negotiation shuru karo"}
+            </button>
+            {negotiation && negotiation.transcript.length > 0 && (
+              <>
+                <div className="transcript" aria-label="Negotiation transcript">
+                  {negotiation.transcript.map((m, i) => (
+                    <div
+                      key={i}
+                      className={`msg ${m.speaker}${m.guardBlocked ? " blocked" : ""}`}
+                    >
+                      <div className="msg-head">
+                        <b>
+                          {m.speaker === "negotiator"
+                            ? `Negotiator → ${m.supplierName}`
+                            : m.speaker === "guard"
+                              ? "Guard"
+                              : m.supplierName}
+                        </b>
+                        <span className="fine mono">round {m.round}</span>
+                        {m.guardBlocked && <span className="stamp">BLOCKED</span>}
+                      </div>
+                      <p>{m.message}</p>
+                      {m.offer && m.landedPaise != null && (
+                        <span className={`offer-chip mono${m.guardBlocked ? " bad" : ""}`}>
+                          Offer landed {formatRupees(m.landedPaise)} · jar {formatRupees(m.offer.basePaise)} +
+                          freight {formatRupees(m.offer.freightPaise)} + GST {formatRupees(m.offer.gstPaise)}
+                          {" "}· engine-calculated
+                        </span>
+                      )}
+                      {m.guardBlocked && m.guardReason && (
+                        <div className="fine">{m.guardReason}</div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+                {negotiation.best && negotiation.saving && (
+                  <p className="lede">
+                    Best engine-validated offer: <b>{negotiation.best.supplierName}</b>{" "}
+                    <b className="mono">{formatRupees(negotiation.best.landedPaise)}</b> landed ·
+                    saving <b className="mono">{formatWholeRupees(negotiation.saving.totalPaise)}</b>
+                    <span className="fine mono"> · {negotiation.saving.mathsTrace}</span>
+                  </p>
+                )}
+                <p className="fine">{negotiation.simulatedLabel}</p>
+              </>
+            )}
+          </div>
           <div className="proof-strip">
             <b>Agent browser proof</b>
             <p>Sourcing ne supplier catalogue pages padhe, price-freight-GST extract kiya. Browser sirf padhta hai — <b>order, payment ya commit kabhi nahi karta.</b></p>

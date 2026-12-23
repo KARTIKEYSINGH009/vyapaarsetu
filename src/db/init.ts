@@ -122,6 +122,27 @@ const DDL: string[] = [
     simulated boolean NOT NULL DEFAULT true,
     created_at timestamptz NOT NULL DEFAULT now()
   )`,
+  `CREATE TABLE IF NOT EXISTS negotiation_messages (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    run_id uuid NOT NULL DEFAULT gen_random_uuid(),
+    intent_id uuid REFERENCES intents(id),
+    supplier_slug text NOT NULL,
+    round integer NOT NULL,
+    speaker text NOT NULL,
+    message text NOT NULL,
+    offer_base_paise integer,
+    offer_freight_paise integer,
+    offer_gst_paise integer,
+    offer_claimed_landed_paise integer,
+    offer_min_quantity integer,
+    landed_paise integer,
+    guard_blocked boolean NOT NULL DEFAULT false,
+    provider text NOT NULL,
+    simulated boolean NOT NULL DEFAULT true,
+    created_at timestamptz NOT NULL DEFAULT now()
+  )`,
+  `CREATE INDEX IF NOT EXISTS negotiation_messages_run_idx ON negotiation_messages (run_id)`,
+  `CREATE INDEX IF NOT EXISTS negotiation_messages_created_idx ON negotiation_messages (created_at)`,
   // Unique indexes the seed/procurement upserts conflict-target. Slug uniques
   // are also declared inline above (matching schema.ts `.unique()`); these
   // named indexes guarantee the upsert targets exist even if a table was
